@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sigma Learn — Apprendre le Djoula</title>
+  <meta name="description" content="Sigma Learn est la plateforme de référence pour apprendre et maîtriser la langue Djoula." />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    /* === HERO === */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      background: var(--grad-hero);
+      padding-top: 80px;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 143, 0,0.15);
+      border: 1px solid rgba(255, 143, 0,0.3);
+      border-radius: var(--radius-full);
+      padding: 0.4rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary-light);
+      margin-bottom: var(--space-xl);
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .hero-badge .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s ease infinite;
+    }
+
+    .hero h1 {
+      margin-bottom: var(--space-lg);
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      margin-bottom: var(--space-2xl);
+      max-width: 520px;
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    /* Floating 3D illustration */
+    .hero-visual {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 45%;
+      max-width: 560px;
+      z-index: 1;
+    }
+
+    .hero-card-stack {
+      position: relative;
+      width: 100%;
+      padding-bottom: 70%;
+    }
+
+    .float-card {
+      position: absolute;
+      background: var(--bg-card);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .float-card.main {
+      inset: 5% 0 5% 10%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      border-color: rgba(255, 143, 0,0.3);
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .float-card.mini-1 {
+      top: 0;
+      left: 0;
+      width: 45%;
+      animation: float 4s ease-in-out infinite;
+      animation-delay: 1s;
+    }
+
+    .float-card.mini-2 {
+      bottom: 0;
+      right: 5%;
+      width: 48%;
+      animation: float 6s ease-in-out infinite;
+      animation-delay: 0.5s;
+    }
+
+    .lesson-preview-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    .lesson-preview-thumb {
+      width: 100%;
+      height: 110px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      margin-bottom: var(--space-sm);
+    }
+
+    .mini-stat {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .mini-stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .mini-stat-label { font-size: 0.75rem; color: var(--text-muted); }
+    .mini-stat-value { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.1rem; }
+
+    /* === STATS SECTION === */
+    .stats-band {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: var(--space-2xl) 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-xl);
+      text-align: center;
+    }
+
+    .stat-item-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-item-label { color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem; }
+
+    /* === FEATURES === */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-xl);
+    }
+
+    .feature-card {
+      padding: var(--space-2xl) var(--space-xl);
+      text-align: center;
+      border-radius: var(--radius-xl);
+    }
+
+    .feature-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto var(--space-lg);
+    }
+
+    .feature-card h3 { margin-bottom: var(--space-sm); }
+
+    /* === HOW IT WORKS === */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-lg);
+    }
+
+    .step-number {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 50%;
+      background: var(--grad-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: white;
+      box-shadow: 0 0 20px rgba(255, 143, 0,0.4);
+    }
+
+    /* === COURSES PREVIEW === */
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-xl);
+    }
+
+    /* === CTA SECTION === */
+    .cta-section {
+      background: radial-gradient(ellipse at center, rgba(255, 143, 0,0.2) 0%, transparent 70%),
+                  var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      padding: var(--space-3xl) 0;
+    }
+
+    /* === FOOTER === */
+    footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: var(--space-2xl) 0 var(--space-xl);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr);
+      gap: var(--space-2xl);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .footer-col h5 {
+      color: var(--text-primary);
+      margin-bottom: var(--space-md);
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: var(--space-sm); }
+    .footer-col ul li a { color: var(--text-secondary); font-size: 0.875rem; transition: color var(--transition-fast); }
+    .footer-col ul li a:hover { color: var(--accent); }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: var(--space-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--primary-light);
+      margin-bottom: var(--space-sm);
+    }
+
+    .section-title { margin-bottom: var(--space-md); }
+    .section-subtitle { max-width: 540px; margin: 0 auto; }
+
+    .text-center { text-align: center; }
+    .mb-3xl { margin-bottom: var(--space-3xl); }
+
+    @media (max-width: 1024px) {
+      .hero-visual { display: none; }
+      .hero-content { max-width: 100%; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .courses-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .features-grid, .courses-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-icon">🎓</div>
+        Sigma Learn
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Fonctionnalités</a></li>
+        <li><a href="#courses">Cours</a></li>
+        <li><a href="#how-it-works">Comment ça marche</a></li>
+        <li><a href="pages/community.html">Communauté</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-icon" onclick="SigmaLearn.Theme.toggle()" title="Basculer le thème" style="padding:0.4rem;"><span class="theme-toggle-icon">☀️</span></button>
+        <a href="pages/auth.html" class="btn btn-ghost btn-sm">Se connecter</a>
+        <a href="pages/auth.html#register" class="btn btn-primary btn-sm">Démarrer gratuitement</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="particles-container" id="heroParticles"></div>
+  <div class="container">
+    <div class="hero-content animate-fadeInUp">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Apprenez le Djoula avec l'IA et l'immersion
+      </div>
+      <h1>
+        Maîtrisez le Djoula,<br />
+        <span class="text-gradient">Connectez-vous à la culture.</span>
+      </h1>
+      <p>
+        Sigma Learn combine des leçons interactives, des mises en situation pratiques, 
+        des quiz adaptatifs et une communauté active — le tout dans une plateforme 
+        spécialement conçue pour apprendre le Djoula naturellement.
+      </p>
+      <div class="hero-actions">
+        <a href="pages/lessons.html" class="btn btn-primary btn-lg">
+          🚀 Commencer à apprendre
+        </a>
+        <a href="#courses" class="btn btn-ghost btn-lg">
+          📚 Parcourir les cours
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating visual -->
+  <div class="hero-visual">
+    <div class="hero-card-stack">
+      <div class="float-card main glass-card animate-fadeInUp delay-300">
+        <div class="lesson-preview-thumb" style="background: linear-gradient(135deg, rgba(255, 143, 0,0.3), rgba(46, 125, 50,0.2));">🗣️</div>
+        <div class="lesson-preview-title">Les bases du Djoula</div>
+        <div class="progress-bar" style="margin-top: 0.5rem;">
+          <div class="progress-fill" style="width: 65%;"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
+          <span>65% Complété</span>
+          <span>🏆 32 pts</span>
+        </div>
+      </div>
+
+      <div class="float-card mini-1 glass-card animate-scaleIn delay-500">
+        <div class="mini-stat">
+          <div class="mini-stat-icon" style="background: rgba(255, 143, 0,0.2);">📖</div>
+          <div>
+            <div class="mini-stat-label">Leçons</div>
+            <div class="mini-stat-value">120</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="float-card mini-2 glass-card animate-scaleIn delay-600">
+        <div class="mini-stat">
+          <div class="mini-stat-icon" style="background: rgba(46, 125, 50,0.15);">🎙️</div>
+          <div>
+            <div class="mini-stat-label">Exercices Audio</div>
+            <div class="mini-stat-value">45</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAND -->
+<section class="stats-band">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item animate-fadeInUp">
+        <div class="stat-item-value" data-count="15000">0</div>
+        <div class="stat-item-label">Apprenants Actifs</div>
+      </div>
+      <div class="stat-item animate-fadeInUp delay-200">
+        <div class="stat-item-value" data-count="120">0</div>
+        <div class="stat-item-label">Leçons de Djoula</div>
+      </div>
+      <div class="stat-item animate-fadeInUp delay-300">
+        <div class="stat-item-value" data-count="45">0</div>
+        <div class="stat-item-label">Dialogues Audio</div>
+      </div>
+      <div class="stat-item animate-fadeInUp delay-400">
+        <div class="stat-item-value" data-count="60">0</div>
+        <div class="stat-item-label">Heures de Contenu</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="text-center mb-3xl">
+      <div class="section-label">Pourquoi Sigma Learn</div>
+      <h2 class="section-title">Tout ce dont vous avez besoin pour <span class="text-gradient">maîtriser le Djoula.</span></h2>
+      <p class="section-subtitle text-secondary">
+        Conçu pour s'adapter à votre rythme, avec des outils immersifs pour garantir des résultats rapides.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card glass-card card-tilt animate-fadeInUp">
+        <div class="feature-icon" style="background: rgba(255, 143, 0,0.2);">🎥</div>
+        <h3>Leçons Vidéo HD</h3>
+        <p>Du contenu vidéo net, produit par des experts avec des sous-titres et des explications claires du vocabulaire Djoula.</p>
+      </div>
+      <div class="feature-card glass-card card-tilt animate-fadeInUp delay-100">
+        <div class="feature-icon" style="background: rgba(46, 125, 50,0.15);">🎙️</div>
+        <h3>Laboratoire de Prononciation</h3>
+        <p>Améliorez votre accent avec des outils de reconnaissance vocale et des retours en temps réel pour parler comme un natif.</p>
+      </div>
+      <div class="feature-card glass-card card-tilt animate-fadeInUp delay-200">
+        <div class="feature-icon" style="background: rgba(255,107,157,0.15);">🧠</div>
+        <h3>Quiz Adaptatifs</h3>
+        <p>Des quiz intelligents qui s'adaptent à votre niveau pour renforcer vos faiblesses grammaticales et lexicales.</p>
+      </div>
+      <div class="feature-card glass-card card-tilt animate-fadeInUp delay-300">
+        <div class="feature-icon" style="background: rgba(16,185,129,0.15);">💬</div>
+        <h3>Communauté Active</h3>
+        <p>Échangez avec d'autres apprenants et des tuteurs natifs pour pratiquer votre Djoula dans des discussions réelles.</p>
+      </div>
+      <div class="feature-card glass-card card-tilt animate-fadeInUp delay-400">
+        <div class="feature-icon" style="background: rgba(245,158,11,0.15);">🏆</div>
+        <h3>Gamification</h3>
+        <p>Gagnez de l'XP, débloquez des badges et gravissez les classements pour rester motivé tout au long de votre apprentissage.</p>
+      </div>
+      <div class="feature-card glass-card card-tilt animate-fadeInUp delay-500">
+        <div class="feature-icon" style="background: rgba(59,130,246,0.15);">📊</div>
+        <h3>Suivi de Progression</h3>
+        <p>Des tableaux de bord détaillés montrant votre évolution, vos forces et votre parcours personnalisé vers la fluidité.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES PREVIEW -->
+<section class="section" id="courses" style="background: var(--bg-surface);">
+  <div class="container">
+    <div class="text-center mb-3xl">
+      <div class="section-label">Catalogue de Cours</div>
+      <h2 class="section-title">Découvrez nos <span class="text-gradient">leçons phares</span></h2>
+      <p class="section-subtitle text-secondary">
+        Du vocabulaire de base aux conversations complexes, progressez pas à pas.
+      </p>
+    </div>
+
+    <div class="courses-grid">
+      <div class="lesson-card glass-card animate-fadeInUp">
+        <div class="lesson-card-thumb" style="background: linear-gradient(135deg, rgba(255, 143, 0,0.4), rgba(46, 125, 50,0.3));">🗣️</div>
+        <div class="lesson-card-body">
+          <div class="lesson-card-meta">
+            <span class="badge badge-primary">Débutant</span>
+            <span class="text-muted" style="font-size:0.8rem;">⏱ 45 min</span>
+          </div>
+          <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">Les bases du Djoula</h4>
+          <p style="font-size:0.85rem;">Maîtrisez les phonèmes essentiels et la structure de l'alphabet Djoula en un temps record.</p>
+          <div class="progress-bar mt-md">
+            <div class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:0.75rem;">
+            <a href="pages/lesson-view.html?id=1" class="btn btn-primary btn-sm">Commencer</a>
+            <span style="font-size:0.8rem; color:var(--text-muted); align-self:center;">⭐ 4.9</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lesson-card glass-card animate-fadeInUp delay-200">
+        <div class="lesson-card-thumb" style="background: linear-gradient(135deg, rgba(46, 125, 50,0.3), rgba(16,185,129,0.3));">👋</div>
+        <div class="lesson-card-body">
+          <div class="lesson-card-meta">
+            <span class="badge badge-accent">Conversation</span>
+            <span class="text-muted" style="font-size:0.8rem;">⏱ 30 min</span>
+          </div>
+          <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">Salutations et Présentations</h4>
+          <p style="font-size:0.85rem;">Apprenez l'art de saluer poliment et de demander des nouvelles selon la tradition locale.</p>
+          <div class="progress-bar mt-md">
+            <div class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:0.75rem;">
+            <a href="pages/lesson-view.html?id=2" class="btn btn-primary btn-sm">Commencer</a>
+            <span style="font-size:0.8rem; color:var(--text-muted); align-self:center;">⭐ 4.8</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lesson-card glass-card animate-fadeInUp delay-400">
+        <div class="lesson-card-thumb" style="background: linear-gradient(135deg, rgba(255,107,157,0.3), rgba(255, 143, 0,0.4));">🛒</div>
+        <div class="lesson-card-body">
+          <div class="lesson-card-meta">
+            <span class="badge badge-warning">Pratique</span>
+            <span class="text-muted" style="font-size:0.8rem;">⏱ 40 min</span>
+          </div>
+          <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">Au Marché : Négocier les prix</h4>
+          <p style="font-size:0.85rem;">Pratiquez pour acheter et marchander avec assurance sur un marché typique d'Afrique de l'Ouest.</p>
+          <div class="progress-bar mt-md">
+            <div class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:0.75rem;">
+            <a href="pages/lesson-view.html?id=3" class="btn btn-primary btn-sm">Commencer</a>
+            <span style="font-size:0.8rem; color:var(--text-muted); align-self:center;">⭐ 4.7</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-xl">
+      <a href="pages/lessons.html" class="btn btn-ghost btn-lg">Voir toutes les 120 leçons →</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="text-center mb-3xl">
+      <div class="section-label">Premiers pas</div>
+      <h2 class="section-title">Apprenez à votre rythme, <span class="text-gradient">en 4 étapes simples.</span></h2>
+    </div>
+
+    <div class="steps-list">
+      <div class="step-item animate-slideInLeft">
+        <div class="step-number">1</div>
+        <div>
+          <h4 style="margin-bottom:0.5rem; color:var(--text-primary);">Créez votre compte gratuit</h4>
+          <p style="font-size:0.9rem;">Inscrivez-vous en quelques secondes — juste un nom et un email.</p>
+        </div>
+      </div>
+      <div class="step-item animate-slideInLeft delay-200">
+        <div class="step-number">2</div>
+        <div>
+          <h4 style="margin-bottom:0.5rem; color:var(--text-primary);">Choisissez votre leçon</h4>
+          <p style="font-size:0.9rem;">Parcourez des dizaines de cours adaptés aux débutants ou aux niveaux avancés.</p>
+        </div>
+      </div>
+      <div class="step-item animate-slideInLeft delay-300">
+        <div class="step-number">3</div>
+        <div>
+          <h4 style="margin-bottom:0.5rem; color:var(--text-primary);">Regardez, Pratiquez & Testez-vous</h4>
+          <p style="font-size:0.9rem;">Interagissez avec des vidéos, des exercices oraux et des quiz adaptatifs qui renforcent vos connaissances.</p>
+        </div>
+      </div>
+      <div class="step-item animate-slideInLeft delay-400">
+        <div class="step-number">4</div>
+        <div>
+          <h4 style="margin-bottom:0.5rem; color:var(--text-primary);">Progressez et soyez Certifié</h4>
+          <p style="font-size:0.9rem;">Gagnez des badges, des points d'XP, et prouvez votre fluidité linguistique.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section">
+  <div class="container">
+    <div class="animate-scaleIn">
+      <div class="section-label">Rejoignez 15 000+ Apprenants</div>
+      <h2 style="margin-bottom: var(--space-lg);">Prêt à découvrir <span class="text-gradient">le Djoula ?</span></h2>
+      <p class="text-secondary" style="max-width:480px; margin: 0 auto var(--space-2xl);">
+        Rejoignez une communauté passionnée de culture africaine et débutez votre voyage linguistique aujourd'hui — 100% gratuit.
+      </p>
+      <div style="display:flex; gap:var(--space-md); justify-content:center; flex-wrap:wrap;">
+        <a href="pages/lessons.html" class="btn btn-primary btn-lg animate-glow">
+          🎓 Commencer gratuitement
+        </a>
+        <a href="pages/admin.html" class="btn btn-ghost btn-lg">
+          🔧 Admin Panel
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="nav-logo" style="margin-bottom:var(--space-md);">
+          <div class="nav-logo-icon">🎓</div>
+          Sigma Learn
+        </div>
+        <p style="font-size:0.875rem; max-width:280px; line-height:1.8;">
+          Plateforme éducative spécialisée conçue pour rendre l'apprentissage de la langue Djoula complètement immersif.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h5>Plateforme</h5>
+        <ul>
+          <li><a href="pages/lessons.html">Catalogue des cours</a></li>
+          <li><a href="pages/pronunciation.html">Prononciation</a></li>
+          <li><a href="pages/quiz.html">Moteur de Quiz</a></li>
+          <li><a href="pages/community.html">Communauté</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Compte</h5>
+        <ul>
+          <li><a href="pages/auth.html">Se Connecter</a></li>
+          <li><a href="pages/auth.html#register">S'inscrire</a></li>
+          <li><a href="pages/profile.html">Mon Profil</a></li>
+          <li><a href="pages/history.html">Historique</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Légal</h5>
+        <ul>
+          <li><a href="pages/privacy.html">Politique de Confidentialité</a></li>
+          <li><a href="#">Conditions d'Usage</a></li>
+          <li><a href="#">Gestion des Cookies</a></li>
+          <li><a href="pages/admin.html">Admin</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p style="font-size:0.8rem; color:var(--text-muted);">© 2026 Sigma Learn. Tous droits réservés.</p>
+      <div style="display:flex; gap:var(--space-md);">
+        <span style="font-size:1.2rem; cursor:pointer; opacity:0.6; transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">🐦</span>
+        <span style="font-size:1.2rem; cursor:pointer; opacity:0.6; transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">💼</span>
+        <span style="font-size:1.2rem; cursor:pointer; opacity:0.6; transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">📘</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll effect
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Particle generation
+  function createParticles() {
+    const container = document.getElementById('heroParticles');
+    const colors = ['#FF8F00', '#2E7D32', '#43A047'];
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 6 + 2;
+      p.style.cssText = `
+        width: ${size}px; height: ${size}px;
+        left: ${Math.random() * 100}%;
+        top: ${Math.random() * 100}%;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        animation-duration: ${Math.random() * 8 + 6}s;
+        animation-delay: ${Math.random() * 4}s;
+      `;
+      container.appendChild(p);
+    }
+  }
+  createParticles();
+
+  // Count-up animation
+  function animateCount(el, target) {
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) {
+        current = target;
+        clearInterval(timer);
+      }
+      el.textContent = Math.floor(current).toLocaleString();
+    }, 30);
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const target = +entry.target.dataset.count;
+        animateCount(entry.target, target);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('[data-count]').forEach(el => observer.observe(el));
+</script>
+<script src="js/app.js"></script>
+<script src="../js/progression.js"></script>
+</body>
+</html>

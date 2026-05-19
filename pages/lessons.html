@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leçons — Sigma Learn</title>
+  <meta name="description"
+    content="Parcourez et filtrez nos leçons d'apprentissage du Djoula sur Sigma Learn." />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/animations.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <style>
+    .filter-bar {
+      display: flex;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-2xl);
+      align-items: center;
+    }
+
+    .filter-search {
+      flex: 1;
+      min-width: 200px;
+      max-width: 320px;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 0.4rem 1rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 500;
+    }
+
+    .chip:hover,
+    .chip.active {
+      background: rgba(255, 143, 0, 0.15);
+      border-color: var(--primary);
+      color: var(--primary-light);
+    }
+
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-xl);
+    }
+
+    .lesson-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all var(--transition-base);
+      cursor: pointer;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .lesson-thumb {
+      width: 100%;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      position: relative;
+    }
+
+    .lesson-difficulty {
+      position: absolute;
+      top: var(--space-sm);
+      right: var(--space-sm);
+    }
+
+    .lesson-body {
+      padding: var(--space-lg);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lesson-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+      line-height: 1.35;
+    }
+
+    .lesson-desc {
+      font-size: 0.82rem;
+      line-height: 1.6;
+      flex: 1;
+      margin-bottom: var(--space-md);
+    }
+
+    .lesson-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+    }
+
+    .lesson-stats {
+      display: flex;
+      gap: var(--space-md);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .lessons-count {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 1024px) {
+      .lessons-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .lessons-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-search {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar scrolled">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="../index.html" class="nav-logo">
+          <div class="nav-logo-icon">🎓</div>Sigma Learn
+        </a>
+        <ul class="nav-links">
+          <li><a href="dashboard.html">Tableau de bord</a></li>
+          <li><a href="lessons.html" class="active">Leçons</a></li>
+          <li><a href="community.html">Communauté</a></li>
+          <li><a href="profile.html">Profil</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="btn btn-ghost btn-icon" onclick="SigmaLearn.Theme.toggle()" title="Basculer le thème"
+            style="padding:0.4rem;"><span class="theme-toggle-icon">☀️</span></button>
+          <a href="profile.html" class="btn btn-ghost btn-sm">👤 <span id="navUser">Profil</span></a>
+          <button class="btn btn-danger btn-sm" onclick="logout()">Se déconnecter</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-menu">
+        <div class="sidebar-section-label">Principal</div>
+        <li class="list-none"><a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Tableau de bord</a></li>
+        <li class="list-none"><a href="lessons.html" class="sidebar-link active"><span class="icon">📚</span> Mes Leçons</a></li>
+        <li class="list-none"><a href="history.html" class="sidebar-link"><span class="icon">📜</span> Historique</a></li>
+        <div class="sidebar-section-label">Apprendre</div>
+        <li class="list-none"><a href="quiz.html" class="sidebar-link"><span class="icon">🧠</span> Quiz</a></li>
+        <li class="list-none"><a href="vr-game.html" class="sidebar-link"><span class="icon">🎤</span> Mise en situation</a></li>
+        <li class="list-none"><a href="pronunciation.html" class="sidebar-link"><span class="icon">🗣️</span> Prononciation</a></li>
+        <div class="sidebar-section-label">Social</div>
+        <li class="list-none"><a href="community.html" class="sidebar-link"><span class="icon">💬</span> Communauté</a></li>
+        <li class="list-none"><a href="profile.html" class="sidebar-link"><span class="icon">👤</span> Mon Profil</a></li>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header animate-fadeInDown" style="margin-bottom:var(--space-2xl);">
+        <h2>Catalogue de Leçons</h2>
+        <p class="text-secondary">Explorez nos leçons de <strong style="color:var(--text-primary);">Djoula</strong> créées par des experts à votre rythme.</p>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar animate-fadeInUp">
+        <div class="filter-search input-icon-wrap">
+          <span class="input-icon">🔍</span>
+          <input type="text" class="input" placeholder="Chercher une leçon..." id="searchInput" oninput="filterLessons()" />
+        </div>
+        <div class="filter-chips" id="categoryFilters">
+          <button class="chip active" onclick="setCategory('all', this)">Tout</button>
+          <button class="chip" onclick="setCategory('Débutant', this)">🌱 Débutant</button>
+          <button class="chip" onclick="setCategory('Conversation', this)">💬 Conversation</button>
+          <button class="chip" onclick="setCategory('Vocabulaire', this)">📖 Vocabulaire</button>
+          <button class="chip" onclick="setCategory('Pratique', this)">🛠 Pratique</button>
+        </div>
+        <div class="filter-chips" id="difficultyFilters">
+          <button class="chip active" onclick="setDifficulty('all', this)">Tous les niveaux</button>
+          <button class="chip" onclick="setDifficulty('Facile', this)">🟢 Facile</button>
+          <button class="chip" onclick="setDifficulty('Moyen', this)">🟡 Moyen</button>
+          <button class="chip" onclick="setDifficulty('Difficile', this)">🔴 Difficile</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom: var(--space-lg);" class="lessons-count" id="lessonsCount">Affichage de toutes les leçons</div>
+
+      <!-- Lessons Grid -->
+      <div class="lessons-grid" id="lessonsGrid"></div>
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">🔍</div>
+        <h3>Aucune leçon trouvée</h3>
+        <p>Essayez de changer vos filtres ou termes de recherche.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ✅ Scripts externes en premier -->
+  <script src="../js/lessons-data.js"></script>
+  <script src="../js/words-data.js"></script>
+  <script src="../js/quiz-data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/progression.js"></script>
+
+  <!-- ✅ Script inline après, avec toutes les fonctions + init -->
+  <script>
+    // Auth
+    function checkAuth() {
+      const user = JSON.parse(localStorage.getItem('sigma_current_user') || 'null');
+      const isAdmin = (user && user.role === 'admin') || sessionStorage.getItem('sigma_admin_active') === 'true';
+      if (!user && !isAdmin) {
+        window.location.href = 'auth.html';
+        return null;
+      }
+      return user || { firstName: 'Admin', role: 'admin' };
+    }
+
+    const currentUser = checkAuth();
+    if (currentUser) document.getElementById('navUser').textContent = currentUser.firstName || 'Admin';
+
+    function logout() {
+      localStorage.removeItem('sigma_current_user');
+      window.location.href = '../index.html';
+    }
+
+    // State
+    let allLessons = [];
+    let activeCategory = 'all';
+    let activeDifficulty = 'all';
+
+    // Chargement des leçons
+    async function loadLessons() {
+      try {
+        allLessons = await SigmaLearn.Lessons.getAll();
+        filterLessons();
+      } catch (err) {
+        console.error("Failed to load lessons:", err);
+      }
+    }
+
+    // Filtres catégorie
+    function setCategory(cat, el) {
+      document.querySelectorAll('#categoryFilters .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      activeCategory = cat;
+      filterLessons();
+    }
+
+    // Filtres difficulté — ✅ utilise l'id dédié au lieu de :last-child
+    function setDifficulty(diff, el) {
+      document.querySelectorAll('#difficultyFilters .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      activeDifficulty = diff;
+      filterLessons();
+    }
+
+    // Filtrage
+    function filterLessons() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = allLessons.filter(l => {
+        const matchCat = activeCategory === 'all' || l.category === activeCategory;
+        const matchDiff = activeDifficulty === 'all' || l.difficulty === activeDifficulty;
+        const matchQ = !query ||
+          (l.title && l.title.toLowerCase().includes(query)) ||
+          (l.desc && l.desc.toLowerCase().includes(query));
+        return matchCat && matchDiff && matchQ;
+      });
+      renderLessons(filtered);
+    }
+
+    const diffColors = { 'Facile': 'badge-success', 'Moyen': 'badge-warning', 'Difficile': 'badge-danger' };
+
+    // Rendu
+    function renderLessons(lessons) {
+      const grid = document.getElementById('lessonsGrid');
+      const empty = document.getElementById('emptyState');
+      const count = document.getElementById('lessonsCount');
+
+      if (lessons.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        count.textContent = 'Aucun résultat';
+        return;
+      }
+
+      empty.classList.add('hidden');
+      count.textContent = `Affichage de ${lessons.length} leçon${lessons.length !== 1 ? 's' : ''}`;
+
+      grid.innerHTML = lessons.map((l, i) => `
+        <div class="lesson-card glass-card animate-fadeInUp" style="animation-delay:${i * 60}ms;" onclick="window.location.href='lesson-view.html?id=${l.id}'">
+          <div class="lesson-thumb" style="background:${l.bg || 'var(--bg-input)'}; min-height:160px; display:flex; align-items:center; justify-content:center; font-size:3rem; position:relative;">
+            ${l.emoji || '📚'}
+            <span class="lesson-difficulty badge ${diffColors[l.difficulty] || 'badge-primary'}" style="position:absolute;top:10px;right:10px;">${l.difficulty || 'Normal'}</span>
+          </div>
+          <div class="lesson-body" style="padding:var(--space-lg); flex:1; display:flex; flex-direction:column;">
+            <div style="margin-bottom:0.5rem;"><span class="badge badge-primary">${l.category || 'Général'}</span></div>
+            <div class="lesson-title" style="font-family:'Outfit',sans-serif; font-weight:700; font-size:1.1rem; color:var(--text-primary); margin-bottom:0.5rem;">${l.title}</div>
+            <p class="lesson-desc" style="font-size:0.875rem; color:var(--text-secondary); line-height:1.5; margin-bottom:var(--space-md); flex:1;">${l.desc || 'Pas de description.'}</p>
+            <div class="lesson-footer" style="display:flex; align-items:center; justify-content:space-between; margin-top:auto;">
+              <div class="lesson-stats" style="display:flex; gap:var(--space-md); font-size:0.75rem; color:var(--text-muted);">
+                <span>⏱ ${l.duration || 30} min</span>
+                <span>👥 ${l.students?.toLocaleString() || 0}</span>
+                <span>⭐ ${l.rating || 5.0}</span>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); window.location.href='lesson-view.html?id=${l.id}'">Commencer →</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ✅ Init unique au chargement de la page
+    window.addEventListener('DOMContentLoaded', function () {
+      loadLessons();
+    });
+  </script>
+
+</body>
+
+</html>

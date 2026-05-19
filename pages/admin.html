@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panneau d'Administration — Sigma Learn</title>
+  <meta name="description" content="Tableau de bord administrateur Sigma Learn — gérez les utilisateurs, le contenu Djoula, les statistiques et les notifications." />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/animations.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <style>
+    .admin-header { margin-bottom: var(--space-2xl); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-md); }
+
+    .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-lg); margin-bottom: var(--space-2xl); }
+
+    .admin-stat-card { padding: var(--space-xl); position: relative; overflow: hidden; }
+    .admin-stat-card::after { content: ''; position: absolute; right: -20px; top: -20px; width: 80px; height: 80px; border-radius: 50%; opacity: 0.1; }
+    .admin-stat-card.users::after { background: var(--primary); }
+    .admin-stat-card.lessons::after { background: var(--accent); }
+    .admin-stat-card.quizzes::after { background: var(--success); }
+    .admin-stat-card.revenue::after { background: var(--warning); }
+    .stat-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .stat-val { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 900; margin-bottom: 0.25rem; }
+    .stat-trend { font-size: 0.75rem; }
+
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl); margin-bottom: var(--space-2xl); }
+
+    /* Chart */
+    .chart-wrap { padding: var(--space-xl); }
+    .chart-title { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: var(--space-lg); display:flex; align-items:center; justify-content:space-between; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 0.5rem; height: 180px; }
+    .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; height: 100%; justify-content: flex-end; }
+    .bar { width: 100%; border-radius: 4px 4px 0 0; transition: height 1.2s cubic-bezier(0.22,1,0.36,1); min-height: 4px; }
+    .bar-label { font-size: 0.65rem; color: var(--text-muted); }
+    .bar-val { font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; }
+
+    .donut-chart { position: relative; width: 160px; height: 160px; margin: 0 auto; }
+    .donut-svg { transform: rotate(-90deg); }
+    .donut-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .donut-val { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.5rem; }
+    .donut-label { font-size: 0.7rem; color: var(--text-muted); }
+
+    .legend { display: flex; flex-direction: column; gap: 0.5rem; margin-top: var(--space-lg); }
+    .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Users Table */
+    .users-section { padding: var(--space-xl); }
+    .table-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); flex-wrap: wrap; gap: var(--space-md); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); font-weight: 600; }
+    td { padding: 0.85rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.875rem; color: var(--text-secondary); }
+    tr:hover td { background: var(--bg-card); }
+    .user-cell { display: flex; align-items: center; gap: 0.75rem; }
+    .user-av { width: 32px; height: 32px; border-radius: 50%; background: var(--grad-primary); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: white; font-family: 'Outfit', sans-serif; }
+
+    /* Notifications Panel */
+    .notif-section { padding: var(--space-xl); }
+    .notif-form { display: flex; flex-direction: column; gap: var(--space-md); }
+    .notif-select { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0.75rem 1rem; color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 0.95rem; outline: none; cursor: pointer; }
+    .notif-textarea { min-height: 100px; resize: vertical; }
+
+    /* Content Manager */
+    .content-row { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--bg-card); margin-bottom: 0.5rem; }
+    .content-emoji { font-size: 1.5rem; }
+    .content-info { flex: 1; }
+    .content-name { font-weight: 600; font-size: 0.9rem; color: var(--text-primary); }
+    .content-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem; }
+    .content-actions { display: flex; gap: 0.5rem; }
+
+    @media (max-width: 1024px) {
+      .admin-stats { grid-template-columns: repeat(2, 1fr); }
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .admin-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar scrolled">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo"><div class="nav-logo-icon">🎓</div>Sigma Learn <span class="badge badge-danger" style="margin-left:0.25rem; font-size:0.65rem;">ADMIN</span></a>
+      <ul class="nav-links">
+        <li><a href="admin.html" class="active">Panneau Admin</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-icon" onclick="SigmaLearn.Theme.toggle()" title="Basculer le thème" style="padding:0.4rem;"><span class="theme-toggle-icon">☀️</span></button>
+        <span id="adminName" style="font-size:0.875rem; color:var(--text-secondary);">⚡ Admin</span>
+        <button class="btn btn-danger btn-sm" onclick="logout()">Se déconnecter</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-menu">
+      <div class="sidebar-section-label">Admin</div>
+      <li class="list-none"><a href="#overview" class="sidebar-link active" onclick="showSection('overview',this)"><span class="icon">📊</span> Aperçu</a></li>
+      <li class="list-none"><a href="#users" class="sidebar-link" onclick="showSection('users',this)"><span class="icon">👥</span> Utilisateurs</a></li>
+      <li class="list-none"><a href="#content" class="sidebar-link" onclick="showSection('content',this)"><span class="icon">📚</span> Contenu</a></li>
+      <li class="list-none"><a href="#notifications" class="sidebar-link" onclick="showSection('notifications',this)"><span class="icon">🔔</span> Notifications</a></li>
+      <div class="sidebar-section-label">Système</div>
+      <li class="list-none"><a href="../index.html" class="sidebar-link"><span class="icon">🌐</span> Voir le site</a></li>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- OVERVIEW SECTION -->
+    <div id="section-overview" class="admin-section animate-fadeInUp">
+      <div class="admin-header">
+        <div>
+          <h2>Tableau de bord Admin</h2>
+          <p class="text-secondary">Aperçu de la plateforme — <span id="adminDate">Aujourd'hui</span></p>
+        </div>
+        <div style="display:flex; gap:var(--space-sm);">
+          <button class="btn btn-ghost btn-sm" onclick="refreshStats()">🔄 Actualiser</button>
+          <button class="btn btn-primary btn-sm" onclick="showSection('notifications', document.querySelector('[onclick*=notifications]'))">📣 Notifier</button>
+        </div>
+      </div>
+
+      <!-- Key Stats -->
+      <div class="admin-stats">
+        <div class="admin-stat-card glass-card users">
+          <div class="stat-title">Utilisateurs Totaux</div>
+          <div class="stat-val text-gradient" id="aStatUsers">0</div>
+          <div class="stat-trend text-success">↑ +12 cette semaine</div>
+        </div>
+        <div class="admin-stat-card glass-card lessons">
+          <div class="stat-title">Leçons Totales</div>
+          <div class="stat-val" style="color:var(--accent);">10</div>
+          <div class="stat-trend text-accent">Disponibles dans le catalogue</div>
+        </div>
+        <div class="admin-stat-card glass-card quizzes">
+          <div class="stat-title">Quiz Complétés</div>
+          <div class="stat-val" style="color:var(--success);" id="aStatQuizzes">0</div>
+          <div class="stat-trend text-success">↑ Sur la plateforme</div>
+        </div>
+        <div class="admin-stat-card glass-card revenue">
+          <div class="stat-title">Taux de Complétion</div>
+          <div class="stat-val" style="color:var(--warning);">74%</div>
+          <div class="stat-trend text-warning">↑ +3% ce mois</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="admin-grid">
+        <!-- Weekly Activity Bar Chart -->
+        <div class="chart-wrap glass-card">
+          <div class="chart-title">
+            Apprenants Actifs Hebdo
+            <span class="badge badge-success">↑ En ligne</span>
+          </div>
+          <div class="bar-chart" id="barChart"></div>
+          <div style="display:flex; justify-content:space-around; margin-top:0.5rem;" id="barLabels"></div>
+        </div>
+
+        <!-- Category Donut -->
+        <div class="chart-wrap glass-card">
+          <div class="chart-title">Contenu par Catégorie</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-xl); align-items:center;">
+            <div class="donut-chart">
+              <svg viewBox="0 0 36 36" class="donut-svg" width="160" height="160">
+                <circle cx="18" cy="18" r="15.9155" fill="none" stroke="var(--bg-input)" stroke-width="3"/>
+                <circle id="d1" cx="18" cy="18" r="15.9155" fill="none" stroke="var(--primary)" stroke-width="3" stroke-dasharray="30 70" stroke-dashoffset="0"/>
+                <circle id="d2" cx="18" cy="18" r="15.9155" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="40 60" stroke-dashoffset="-30"/>
+                <circle id="d3" cx="18" cy="18" r="15.9155" fill="none" stroke="var(--success)" stroke-width="3" stroke-dasharray="20 80" stroke-dashoffset="-70"/>
+                <circle id="d4" cx="18" cy="18" r="15.9155" fill="none" stroke="var(--warning)" stroke-width="3" stroke-dasharray="10 90" stroke-dashoffset="-90"/>
+              </svg>
+              <div class="donut-text">
+                <span class="donut-val">10</span>
+                <span class="donut-label">Leçons</span>
+              </div>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><span class="legend-dot" style="background:var(--primary);"></span> Conversation (30%)</div>
+              <div class="legend-item"><span class="legend-dot" style="background:var(--accent);"></span> Vocabulaire (40%)</div>
+              <div class="legend-item"><span class="legend-dot" style="background:var(--success);"></span> Pratique (20%)</div>
+              <div class="legend-item"><span class="legend-dot" style="background:var(--warning);"></span> Grammaire (10%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Signups -->
+      <div class="glass-card users-section">
+        <div class="table-header">
+          <h4>Inscriptions Récentes</h4>
+          <button class="btn btn-ghost btn-sm" onclick="showSection('users', document.querySelector('[onclick*=users]'))">Tous les utilisateurs →</button>
+        </div>
+        <table id="recentUsersTable">
+          <thead>
+            <tr>
+              <th>Utilisateur</th>
+              <th>Email</th>
+              <th>Rôle</th>
+              <th>XP</th>
+              <th>Rejoint le</th>
+            </tr>
+          </thead>
+          <tbody id="recentUsersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USERS SECTION -->
+    <div id="section-users" class="admin-section animate-fadeInUp" style="display:none;">
+      <div class="admin-header">
+        <h2>👥 Gestion des Utilisateurs</h2>
+        <div style="display:flex;gap:var(--space-sm);">
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔍</span>
+            <input type="text" class="input" placeholder="Chercher..." id="userSearch" oninput="filterUsers()" style="width:220px;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card users-section">
+        <table>
+          <thead>
+            <tr>
+              <th>Utilisateur</th>
+              <th>Email</th>
+              <th>Rôle</th>
+              <th>Points</th>
+              <th>Quiz</th>
+              <th>Rejoint le</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="allUsersBody"></tbody>
+        </table>
+        <div id="noUsersMsg" class="hidden" style="text-align:center; padding:2rem; color:var(--text-muted);">Aucun utilisateur trouvé.</div>
+      </div>
+    </div>
+
+    <!-- CONTENT SECTION -->
+    <div id="section-content" class="admin-section animate-fadeInUp" style="display:none;">
+      <div class="admin-header">
+        <h2>📚 Gestion du Contenu</h2>
+        <button class="btn btn-primary btn-sm" onclick="showAddLessonModal()">+ Ajouter une Leçon</button>
+      </div>
+
+      <div class="glass-card" style="padding:var(--space-xl);">
+        <div id="contentList"></div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS SECTION -->
+    <div id="section-notifications" class="admin-section animate-fadeInUp" style="display:none;">
+      <div class="admin-header">
+        <h2>🔔 Envoyer des Notifications</h2>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-xl);">
+        <div class="glass-card notif-section">
+          <h4 style="margin-bottom:var(--space-lg);">Rédiger une Notification</h4>
+          <div class="notif-form">
+            <div class="input-group">
+              <label>Audience Cible</label>
+              <select class="notif-select" id="notifTarget">
+                <option value="all">Tous les utilisateurs</option>
+                <option value="students">Étudiants uniquement</option>
+                <option value="new">Nouveaux Inscrits (7 j)</option>
+                <option value="inactive">Inactifs</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Type de Notification</label>
+              <select class="notif-select" id="notifType">
+                <option value="info">📢 Information Générale</option>
+                <option value="lesson">📚 Nouvelle Leçon</option>
+                <option value="quiz">🧠 Défi Quiz</option>
+                <option value="badge">🏆 Badge Attribué</option>
+                <option value="reminder">🔔 Rappel d'Étude</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Titre</label>
+              <input type="text" class="input" id="notifTitle" placeholder="Ex: Nouvelle leçon disponible !" />
+            </div>
+            <div class="input-group">
+              <label>Message</label>
+              <textarea class="input notif-textarea" id="notifMessage" placeholder="Écrivez votre message ici..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="sendNotification()">📣 Envoyer</button>
+          </div>
+        </div>
+
+        <div class="glass-card notif-section">
+          <h4 style="margin-bottom:var(--space-lg);">Envoyées</h4>
+          <div id="sentNotifs">
+            <div class="content-row" style="flex-direction:column; align-items:flex-start;">
+              <div style="display:flex;gap:0.75rem;align-items:center;width:100%;">
+                <span style="font-size:1.2rem;">📢</span>
+                <div class="content-info">
+                  <div class="content-name">Bienvenue sur Sigma Learn ! 🎓</div>
+                  <div class="content-meta">À: Tous · il y a 2 jours</div>
+                </div>
+                <span class="badge badge-success">Livré</span>
+              </div>
+            </div>
+            <div class="content-row" style="flex-direction:column; align-items:flex-start;">
+              <div style="display:flex;gap:0.75rem;align-items:center;width:100%;">
+                <span style="font-size:1.2rem;">📚</span>
+                <div class="content-info">
+                  <div class="content-name">Nouveau : Salutations et Dialogues</div>
+                  <div class="content-meta">À: Tous · il y a 1 jour</div>
+                </div>
+                <span class="badge badge-success">Livré</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ADD LESSON MODAL -->
+<div id="addLessonModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:1000; align-items:center; justify-content:center; padding:2rem;">
+  <div class="glass-card animate-scaleIn" style="width:100%; max-width:500px; padding:var(--space-xl);">
+    <h3 style="margin-bottom:var(--space-lg);">Nouvelle Leçon</h3>
+    <form id="addLessonForm" class="notif-form" onsubmit="handleAddLesson(event)">
+      <div style="display:grid; grid-template-columns:1fr 3fr; gap:var(--space-md);">
+        <div class="input-group">
+          <label>Émoji</label>
+          <input type="text" class="input" id="lEmoji" placeholder="📚" required maxlength="2" />
+        </div>
+        <div class="input-group">
+          <label>Titre</label>
+          <input type="text" class="input" id="lTitle" placeholder="Ex: Les bases du Djoula" required />
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Catégorie</label>
+        <select class="notif-select" id="lCategory">
+          <option value="Débutant">🌱 Débutant</option>
+          <option value="Conversation">💬 Conversation</option>
+          <option value="Vocabulaire">📖 Vocabulaire</option>
+          <option value="Pratique">🛠 Pratique</option>
+          <option value="Grammaire">✍️ Grammaire</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Difficulté</label>
+        <select class="notif-select" id="lDifficulty">
+          <option value="Facile">🟢 Facile</option>
+          <option value="Moyen">🟡 Moyen</option>
+          <option value="Difficile">🔴 Difficile</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Description</label>
+        <textarea class="input" id="lDesc" placeholder="Courte description de la leçon..." style="min-height:80px;"></textarea>
+      </div>
+      <div style="display:flex; gap:var(--space-md); margin-top:var(--space-lg);">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeAddLessonModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary" style="flex:2;">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  let adminAccessGranted = false;
+  
+  function setAdminSession() {
+    const adminUser = {
+      firstName: 'Gestionnaire',
+      lastName: 'Sigma',
+      email: 'admin@sigmalearn.com',
+      role: 'admin',
+      points: 9999,
+      level: 10,
+      joinDate: new Date().toISOString()
+    };
+    const sessionStr = JSON.stringify(adminUser);
+    localStorage.setItem('sigma_current_user', sessionStr);
+    sessionStorage.setItem('sigma_admin_active', 'true');
+    console.log("Admin session synchronized.");
+    if (window.SigmaLearn && window.SigmaLearn.Toast) {
+      SigmaLearn.Toast.show("Session Administrateur synchronisée.", "success");
+    }
+    // Removed automatic redirect to dashboard to allow staying on admin panel
+
+  }
+
+  // Check for existing persistent admin session
+  const existingUser = JSON.parse(localStorage.getItem('sigma_current_user') || 'null');
+  if (existingUser && existingUser.role === 'admin') {
+    adminAccessGranted = true;
+    setAdminSession(); // Refresh
+  } else {
+    const adminPass = prompt("Veuillez entrer le mot de passe d'administration Sigma Learn :");
+    if (adminPass !== "__ADMIN_PASSWORD__" && adminPass !== "sigm@5") {
+      alert("Accès refusé.");
+      window.location.href = '../index.html';
+    } else {
+      adminAccessGranted = true;
+      setAdminSession();
+      // Ensure stats are refreshed if already on the page
+      if (typeof refreshStats === 'function') refreshStats();
+    }
+  }
+  
+  function logout() { 
+    if (window.SigmaLearn && window.SigmaLearn.Auth) {
+      SigmaLearn.Auth.logout();
+    } else {
+      localStorage.removeItem('sigma_current_user');
+      window.location.href = '../index.html';
+    }
+  }
+
+  const currentUser = JSON.parse(localStorage.getItem('sigma_current_user') || '{"firstName":"Admin","role":"admin"}');
+
+  document.getElementById('adminName').textContent = `⚡ ${currentUser?.firstName || 'Admin'}`;
+  document.getElementById('adminDate').textContent = new Date().toLocaleDateString('en', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  function showSection(id, el) {
+    if (el) { event.preventDefault(); }
+    document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    document.getElementById('section-' + id).style.display = 'block';
+    if (el) el.classList.add('active');
+    if (id === 'users') renderAllUsers();
+    if (id === 'content') renderContent();
+  }
+
+  // Get all users
+  function getAllUsers() {
+    const users = JSON.parse(localStorage.getItem('sigma_users') || '[]');
+    if (currentUser && !users.find(u => u.email === currentUser.email)) users.push(currentUser);
+    return users;
+  }
+
+  function refreshStats() {
+    const users = getAllUsers();
+    document.getElementById('aStatUsers').textContent = users.length || '—';
+    const quizTotal = users.reduce((a, u) => a + (u.quizzesCompleted?.length || 0), 0);
+    document.getElementById('aStatQuizzes').textContent = quizTotal;
+    renderRecentUsers(users);
+  }
+
+  function renderRecentUsers(users) {
+    const tbody = document.getElementById('recentUsersBody');
+    const recent = [...users].sort((a,b) => new Date(b.joinDate||0) - new Date(a.joinDate||0)).slice(0, 5);
+    tbody.innerHTML = recent.map(u => {
+      const initials = ((u.firstName||'?')[0] + (u.lastName||'')[0]).toUpperCase();
+      const joined = u.joinDate ? new Date(u.joinDate).toLocaleDateString() : '—';
+      return `<tr>
+        <td><div class="user-cell"><div class="user-av">${initials}</div><strong style="color:var(--text-primary);">${u.firstName} ${u.lastName||''}</strong></div></td>
+        <td>${u.email||'—'}</td>
+        <td><span class="badge ${u.role==='admin'?'badge-danger':'badge-primary'}">${u.role||'étudiant'}</span></td>
+        <td>${(u.points||0).toLocaleString()} XP</td>
+        <td>${joined}</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">Aucun utilisateur enregistré.</td></tr>';
+  }
+
+  function renderAllUsers() {
+    const users = getAllUsers();
+    const tbody = document.getElementById('allUsersBody');
+    tbody.innerHTML = users.map(u => {
+      const initials = ((u.firstName||'?')[0] + (u.lastName||'')[0]).toUpperCase();
+      const joined = u.joinDate ? new Date(u.joinDate).toLocaleDateString() : '—';
+      return `<tr data-name="${(u.firstName+' '+u.lastName).toLowerCase()}" data-email="${u.email?.toLowerCase()}">
+        <td><div class="user-cell"><div class="user-av">${initials}</div><strong style="color:var(--text-primary);">${u.firstName} ${u.lastName||''}</strong></div></td>
+        <td>${u.email||'—'}</td>
+        <td><span class="badge ${u.role==='admin'?'badge-danger':'badge-primary'}">${u.role||'étudiant'}</span></td>
+        <td>${(u.points||0).toLocaleString()}</td>
+        <td>${(u.quizzesCompleted||[]).length}</td>
+        <td>${joined}</td>
+        <td><div style="display:flex;gap:0.4rem;">
+          <button class="btn btn-ghost btn-sm" onclick="toggleUserRole('${u.email}')">Rôle</button>
+          <button class="btn btn-danger btn-sm" onclick="removeUser('${u.email}')">🗑</button>
+        </div></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">Aucun utilisateur trouvé.</td></tr>';
+  }
+
+  function filterUsers() {
+    const q = document.getElementById('userSearch').value.toLowerCase();
+    document.querySelectorAll('#allUsersBody tr').forEach(row => {
+      const match = row.dataset.name?.includes(q) || row.dataset.email?.includes(q);
+      row.style.display = match || !q ? '' : 'none';
+    });
+  }
+
+  function toggleUserRole(email) {
+    const users = JSON.parse(localStorage.getItem('sigma_users') || '[]');
+    const idx = users.findIndex(u => u.email === email);
+    if (idx !== -1) {
+      users[idx].role = users[idx].role === 'admin' ? 'student' : 'admin';
+      localStorage.setItem('sigma_users', JSON.stringify(users));
+      renderAllUsers();
+    }
+  }
+
+  function removeUser(email) {
+    if (!confirm(`Supprimer l'utilisateur ${email} ? Action irréversible.`)) return;
+    const users = JSON.parse(localStorage.getItem('sigma_users') || '[]');
+    localStorage.setItem('sigma_users', JSON.stringify(users.filter(u => u.email !== email)));
+    renderAllUsers();
+  }
+
+  // Load from SigmaLearn.LESSONS_DATA directly if available
+  const LESSONS = (window.SigmaLearn && window.SigmaLearn.LESSONS_DATA) ? window.SigmaLearn.LESSONS_DATA : [
+    { id: 1, emoji: '🗣️', title: 'Les bases du Djoula', category: 'Débutant', students: 3120, rating: 4.9 },
+    { id: 2, emoji: '👋', title: 'Salutations et Présentations', category: 'Conversation', students: 2854, rating: 4.8 },
+    { id: 3, emoji: '🛒', title: 'Au Marché : Négocier les prix', category: 'Pratique', students: 1940, rating: 4.7 },
+    { id: 4, emoji: '🔢', title: 'Les Nombres et le Temps', category: 'Vocabulaire', students: 2310, rating: 4.9 },
+    { id: 5, emoji: '👨‍👩‍👧', title: 'La Famille et les Proches', category: 'Vocabulaire', students: 1650, rating: 4.8 },
+    { id: 6, emoji: '🍲', title: 'Nourriture et Restauration', category: 'Pratique', students: 1420, rating: 4.6 },
+    { id: 7, emoji: '🚌', title: 'Voyager et se déplacer', category: 'Conversation', students: 1280, rating: 4.7 },
+  ];
+
+  async function renderContent() {
+    const el = document.getElementById('contentList');
+    el.innerHTML = '<div style="text-align:center; padding:2rem;"><div class="loader">Chargement...</div></div>';
+    
+    const lessons = await SigmaLearn.Lessons.getAll();
+    
+    el.innerHTML = lessons.map(l => `
+      <div class="content-row">
+        <div class="content-emoji">${l.emoji || '📚'}</div>
+        <div class="content-info">
+          <div class="content-name">${l.title}</div>
+          <div class="content-meta">${l.category || 'Général'} · 👥 ${l.students?.toLocaleString() || 0} inscrits · ⭐ ${l.rating || 5.0}</div>
+        </div>
+        <div class="content-actions">
+          <a href="lesson-view.html?id=${l.id}" class="btn btn-ghost btn-sm">👁</a>
+          <button class="btn btn-ghost btn-sm" onclick="editLessonVideos('${l.id}')">🎬</button>
+          <button class="btn btn-danger btn-sm" onclick="handleDeleteLesson('${l.id}', '${l.title.replace(/'/g, "\\'")}')">🗑</button>
+        </div>
+      </div>
+    `).join('') || '<p style="text-align:center; color:var(--text-muted); padding:2rem;">Aucune leçon trouvée.</p>';
+  }
+
+  function showAddLessonModal() {
+    document.getElementById('addLessonModal').style.display = 'flex';
+  }
+
+  function closeAddLessonModal() {
+    document.getElementById('addLessonModal').style.display = 'none';
+    document.getElementById('addLessonForm').reset();
+  }
+
+  async function handleAddLesson(e) {
+    e.preventDefault();
+    const data = {
+      emoji: document.getElementById('lEmoji').value,
+      title: document.getElementById('lTitle').value,
+      category: document.getElementById('lCategory').value,
+      difficulty: document.getElementById('lDifficulty').value,
+      desc: document.getElementById('lDesc').value
+    };
+
+    try {
+      await SigmaLearn.Lessons.add(data);
+      SigmaLearn.Toast.show('Leçon ajoutée avec succès !', 'success');
+      closeAddLessonModal();
+      renderContent();
+    } catch (err) {
+      SigmaLearn.Toast.show('Erreur lors de l\'ajout.', 'error');
+    }
+  }
+
+  async function handleDeleteLesson(id, title) {
+    if (!confirm(`Supprimer la leçon "${title}" ?`)) return;
+    try {
+      await SigmaLearn.Lessons.delete(id);
+      SigmaLearn.Toast.show('Leçon supprimée.', 'success');
+      renderContent();
+    } catch (err) {
+      SigmaLearn.Toast.show('Erreur lors de la suppression.', 'error');
+    }
+  }
+
+  function editLessonVideos(id) {
+    const lesson = LESSONS.find(l => l.id === id);
+    const videoData = JSON.parse(localStorage.getItem('sigma_lesson_videos') || '{}');
+    const intro = videoData[id]?.intro || '';
+    const recap = videoData[id]?.recap || '';
+
+    const urlIntro = prompt(`Lien vidéo d'introduction pour "${lesson.title}" (YouTube ou MP4) :`, intro);
+    if (urlIntro === null) return;
+    const urlRecap = prompt(`Lien vidéo récapitulative pour "${lesson.title}" (YouTube ou MP4) :`, recap);
+    if (urlRecap === null) return;
+
+    videoData[id] = { intro: urlIntro, recap: urlRecap };
+    localStorage.setItem('sigma_lesson_videos', JSON.stringify(videoData));
+    alert('✅ Vidéos mises à jour avec succès !');
+  }
+
+  // Bar Chart
+  const DAYS = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  const DATA = [42, 67, 55, 89, 73, 120, 98];
+  const maxVal = Math.max(...DATA);
+  const barChart = document.getElementById('barChart');
+  DATA.forEach((v, i) => {
+    const pct = (v / maxVal) * 100;
+    barChart.innerHTML += `
+      <div class="bar-wrap">
+        <div class="bar-val">${v}</div>
+        <div class="bar" style="height:${pct}%; background: linear-gradient(180deg, var(--primary), var(--accent));" data-target="${pct}"></div>
+      </div>
+    `;
+  });
+  document.getElementById('barLabels').innerHTML = DAYS.map(d => `<span style="font-size:0.65rem;color:var(--text-muted);flex:1;text-align:center;">${d}</span>`).join('');
+
+  function sendNotification() {
+    const title = document.getElementById('notifTitle').value.trim();
+    const message = document.getElementById('notifMessage').value.trim();
+    const target = document.getElementById('notifTarget').value;
+    const type = document.getElementById('notifType').value;
+
+    if (!title || !message) { alert('Titre et message obligatoires.'); return; }
+
+    const icons = { info:'📢', lesson:'📚', quiz:'🧠', badge:'🏆', reminder:'🔔' };
+    const sent = document.getElementById('sentNotifs');
+    const el = document.createElement('div');
+    el.className = 'content-row animate-fadeInUp';
+    el.style.flexDirection = 'column';
+    el.style.alignItems = 'flex-start';
+    el.innerHTML = `<div style="display:flex;gap:0.75rem;align-items:center;width:100%;">
+      <span style="font-size:1.2rem;">${icons[type]}</span>
+      <div class="content-info">
+        <div class="content-name">${title}</div>
+        <div class="content-meta">Envoyé à : ${target} · À l'instant</div>
+        <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.25rem;">${message}</div>
+      </div>
+      <span class="badge badge-success">Livré</span>
+    </div>`;
+    sent.prepend(el);
+
+    document.getElementById('notifTitle').value = '';
+    document.getElementById('notifMessage').value = '';
+    alert('✅ Notification envoyée !');
+  }
+
+  // Init
+  if (adminAccessGranted) { refreshStats(); }
+</script>
+<script src="../js/app.js"></script>
+<script src="../js/progression.js"></script>
+</body>
+</html>

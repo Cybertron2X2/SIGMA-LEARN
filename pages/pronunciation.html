@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prononciation — Sigma Learn</title>
+  <meta name="description" content="Pratiquez votre prononciation du Djoula et obtenez un retour instantané." />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/animations.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <style>
+    .lab-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .word-card {
+      padding: 4rem 2rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .current-word {
+      font-family: 'Outfit', sans-serif;
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+      letter-spacing: 2px;
+    }
+    
+    .word-translation {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      margin-bottom: 3rem;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 1.5rem;
+    }
+    
+    .speak-btn, .listen-btn {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-spring);
+      position: relative;
+    }
+    
+    .listen-btn {
+      background: rgba(255, 143, 0,0.15);
+      color: var(--primary-light);
+      border: 2px solid rgba(255, 143, 0,0.3);
+    }
+    .listen-btn:hover { background: rgba(255, 143, 0,0.25); transform: scale(1.05); }
+    
+    .speak-btn {
+      background: rgba(46, 125, 50,0.15);
+      color: var(--accent);
+      border: 2px solid rgba(46, 125, 50,0.3);
+    }
+    .speak-btn:hover { background: rgba(46, 125, 50,0.25); transform: scale(1.05); }
+    .speak-btn.recording {
+      background: rgba(239,68,68,0.2);
+      color: var(--danger);
+      border-color: var(--danger);
+      animation: pulse 1.5s infinite;
+    }
+    
+    .feedback-area {
+      margin-top: 2rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .feedback.success { color: var(--success); }
+    .feedback.error { color: var(--warning); }
+    
+    .lang-selector {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      justify-content: center;
+    }
+    
+    .lang-chip {
+      padding: 0.5rem 1.5rem;
+      border-radius: var(--radius-full);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+      70% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    
+    /* Lock Screen Splash */
+    .lock-splash {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      min-height: 500px;
+    }
+    .lock-splash-icon { font-size: 5rem; margin-bottom: 2rem; filter: drop-shadow(0 0 20px var(--primary)); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar scrolled">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo"><div class="nav-logo-icon">🎓</div>Sigma Learn</a>
+      <ul class="nav-links">
+        <li><a href="dashboard.html">Tableau de bord</a></li>
+        <li><a href="lessons.html">Leçons</a></li>
+        <li><a href="community.html">Communauté</a></li>
+        <li><a href="profile.html">Profil</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-icon" onclick="SigmaLearn.Theme.toggle()" title="Basculer le thème" style="padding:0.4rem;"><span class="theme-toggle-icon">☀️</span></button>
+        <button class="btn btn-danger btn-sm" onclick="logout()">Se déconnecter</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-menu">
+      <div class="sidebar-section-label">Principal</div>
+      <li class="list-none"><a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Tableau de bord</a></li>
+      <li class="list-none"><a href="lessons.html" class="sidebar-link"><span class="icon">📚</span> Mes Leçons</a></li>
+      <li class="list-none"><a href="history.html" class="sidebar-link"><span class="icon">📜</span> Historique</a></li>
+      <div class="sidebar-section-label">Apprendre</div>
+      <li class="list-none"><a href="quiz.html" class="sidebar-link"><span class="icon">🧠</span> Quiz</a></li>
+      <li class="list-none"><a href="vr-game.html" class="sidebar-link"><span class="icon">🎤</span> Mise en situation</a></li>
+      <li class="list-none"><a href="pronunciation.html" class="sidebar-link active"><span class="icon">🗣️</span> Prononciation</a></li>
+      <div class="sidebar-section-label">Social</div>
+      <li class="list-none"><a href="community.html" class="sidebar-link"><span class="icon">💬</span> Communauté</a></li>
+      <li class="list-none"><a href="profile.html" class="sidebar-link"><span class="icon">👤</span> Mon Profil</a></li>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    
+    <div id="labContainer" class="lab-container animate-fadeInUp">
+      <div class="page-header" style="margin-bottom:2rem; text-align:center;">
+        <h2>Laboratoire de Prononciation 🗣️</h2>
+        <p class="text-secondary">Écoutez la prononciation et entraînez-vous à parler Djoula pour gagner de l'XP !</p>
+      </div>
+
+      <div class="lang-selector">
+        <button class="lang-chip active" onclick="setLanguage('djoula-1')">Niveau 1</button>
+        <button class="lang-chip" onclick="setLanguage('djoula-2')">Niveau 2</button>
+      </div>
+
+      <div class="glass-card word-card">
+        <div class="current-word" id="wordDisplay">Chargement...</div>
+        <div class="word-translation" id="translationDisplay">...</div>
+
+        <div class="action-buttons">
+          <button class="listen-btn" onclick="playCurrentWord()" title="Écouter la prononciation">🔊</button>
+          <button class="speak-btn" id="recordVoiceBtn" onclick="startRecognition()" title="Cliquez pour parler">🎙️</button>
+        </div>
+        
+        <div class="feedback-area" id="feedbackMsg"></div>
+      </div>
+      
+      <div style="text-align:center; margin-top:2rem;">
+        <button class="btn btn-ghost" onclick="nextWord()">Passer au mot suivant ⏭️</button>
+      </div>
+    </div>
+
+    <!-- Level Lock Splash -->
+    <div id="labLockedSplash" class="glass-card lock-splash animate-fadeInUp" style="display:none;">
+      <div class="lock-splash-icon">🔒</div>
+      <h2>Accès Verrouillé</h2>
+      <p>Le laboratoire utilise une reconnaissance vocale avancée. Atteignez le <strong>Niveau 2</strong> pour débloquer ce module !</p>
+      <div style="width:100%; max-width:400px; margin-bottom:2rem;">
+        <div class="progress-bar">
+          <div id="lockProgressFill" class="progress-fill" style="width:0%;"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:0.5rem; font-size:0.8rem;">
+          <span id="lockCurrentLevel">Niveau 1</span>
+          <span>Niveau 2 (Cible)</span>
+        </div>
+      </div>
+      <a href="lessons.html" class="btn btn-primary btn-lg">Compléter des leçons pour gagner de l'XP →</a>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function checkAuth() {
+    const user = JSON.parse(localStorage.getItem('sigma_current_user') || 'null');
+    const isAdmin = (user && user.role === 'admin') || sessionStorage.getItem('sigma_admin_active') === 'true';
+    if (!user && !isAdmin) { window.location.href = 'auth.html'; return null; }
+    return user || { firstName: 'Admin', role: 'admin' };
+  }
+  const currentUser = checkAuth();
+  function logout() { localStorage.removeItem('sigma_current_user'); window.location.href = '../index.html'; }
+
+  // Access Guard (Level 2 required)
+  function checkAccess() {
+    const user = currentUser;
+    if (user.level < 2 && user.role !== 'admin') {
+      document.getElementById('labContainer').style.display = 'none';
+      document.getElementById('labLockedSplash').style.display = 'flex';
+      document.getElementById('lockProgressFill').style.width = ((user.level / 2) * 100) + '%';
+      document.getElementById('lockCurrentLevel').textContent = `Niveau ${user.level}`;
+      return false;
+    }
+    return true;
+  }
+
+  // Words Database
+  // We use fr-FR voice to approximate Djoula sounds as modern browsers lack native Dioula speech.
+  const PACKS = {
+    'djoula-1': [
+      { word: 'Ini ce', translation: 'Bonjour / Merci' },
+      { word: 'Sugu', translation: 'Marché' },
+      { word: 'Ji', translation: 'Eau' },
+      { word: 'Dumu', translation: 'Manger' },
+      { word: 'Muso', translation: 'Femme' },
+      { word: 'Cɛ', translation: 'Homme' }
+    ],
+    'djoula-2': [
+      { word: 'Ini sɔgɔma', translation: 'Bonjour (Matin)' },
+      { word: 'Kelen', translation: 'Un (1)' },
+      { word: 'Fila', translation: 'Deux (2)' },
+      { word: 'Saba', translation: 'Trois (3)' },
+      { word: 'Tɔgɔ bi di', translation: 'Comment tu t\'appelles ?' },
+      { word: 'Ba', translation: 'Mère' }
+    ]
+  };
+
+  let currentLang = 'djoula-1';
+  let currentIndex = 0;
+  let wordList = PACKS[currentLang];
+
+  function setLanguage(lang) {
+    document.querySelectorAll('.lang-chip').forEach(c => {
+      if(c.textContent.includes(lang === 'djoula-1' ? 'Niveau 1' : 'Niveau 2')) c.classList.add('active');
+      else c.classList.remove('active');
+    });
+    currentLang = lang;
+    wordList = PACKS[lang];
+    // Shuffle slightly
+    wordList = wordList.sort(() => Math.random() - 0.5);
+    currentIndex = 0;
+    updateUI();
+    document.getElementById('feedbackMsg').innerHTML = '';
+  }
+
+  function updateUI() {
+    const item = wordList[currentIndex];
+    document.getElementById('wordDisplay').textContent = item.word;
+    document.getElementById('translationDisplay').textContent = item.translation;
+  }
+
+  function nextWord() {
+    currentIndex = (currentIndex + 1) % wordList.length;
+    updateUI();
+    document.getElementById('feedbackMsg').innerHTML = '';
+  }
+
+  // Speech Synthesis
+  function playCurrentWord() {
+    if (!window.speechSynthesis) {
+      SigmaLearn.Toast.show('La synthèse vocale n\'est pas supportée par votre navigateur.', 'error');
+      return;
+    }
+    const item = wordList[currentIndex];
+    const utterance = new SpeechSynthesisUtterance(item.word);
+    utterance.lang = 'fr-FR'; // Fallback to French engine for phonetic approximation
+    utterance.rate = 0.85; // slightly slower for learning
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // Speech Recognition
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition;
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    
+    recognition.onstart = function() {
+      document.getElementById('recordVoiceBtn').classList.add('recording');
+      document.getElementById('feedbackMsg').innerHTML = '<span class="text-muted">Écoute en cours...</span>';
+    };
+
+    recognition.onresult = function(event) {
+      const transcript = event.results[0][0].transcript.trim().toLowerCase();
+      const targetWord = wordList[currentIndex].word.toLowerCase();
+      
+      const feedback = document.getElementById('feedbackMsg');
+      
+      // Fuzzy match (allow slight variations or exact)
+      // Since some engines might output punctuation
+      const cleanTranscript = transcript.replace(/[.,!?]/g, '');
+      const cleanTarget = targetWord.replace(/[.,!?]/g, '');
+
+      if (cleanTranscript === cleanTarget || cleanTranscript.includes(cleanTarget) || cleanTarget.includes(cleanTranscript)) {
+        feedback.innerHTML = `<span class="feedback success">✅ Excellent! Vous avez dit: "${transcript}"</span>`;
+        SigmaLearn.Auth.addXP(15);
+        setTimeout(nextWord, 2000);
+      } else {
+        feedback.innerHTML = `<span class="feedback error">❌ Vous avez dit: "${transcript}". Réessayez !</span>`;
+      }
+    };
+
+    recognition.onerror = function(event) {
+      document.getElementById('feedbackMsg').innerHTML = `<span class="feedback error">Erreur: ${event.error}</span>`;
+    };
+
+    recognition.onend = function() {
+      document.getElementById('recordVoiceBtn').classList.remove('recording');
+    };
+  }
+
+  function startRecognition() {
+    if (!SpeechRecognition) {
+      SigmaLearn.Toast.show('La reconnaissance vocale n\'est pas supportée. Utilisez Chrome/Edge.', 'error');
+      return;
+    }
+    recognition.lang = 'fr-FR'; // Fallback to French engine recognition
+    recognition.start();
+  }
+
+  // Init
+  if (checkAccess()) {
+    setLanguage('djoula-1'); // Will update UI automatically
+  }
+
+</script>
+<script src="../js/app.js"></script>
+<script src="../js/progression.js"></script>
+</body>
+</html>
